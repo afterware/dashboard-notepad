@@ -1,10 +1,14 @@
 <?php
 /*
-Plugin Name: Dashboard Notepad
-Plugin URI: http://sillybean.net/code/wordpress/dashboard-notepad/
+Plugin Name: Dashboard Notepad (Afterware maintained)
+Plugin URI: https://afterware.io/plugins/dashboard-notepad
 Description: The very simplest of notepads for your Dashboard. Based on <a href="http://www.contutto.com/">Alex G&uuml;nsche's</a> Headache With Pictures. You can use the <code>&lt;?php dashboard_notes(); ?&gt;</code> template tag or the <code>[dashboard_notes]</code> shortcode to display your notes publicly.
 Author: Stephanie Leary
-Version: 1.42
+Version: 1.42.0.1
+Afterware Changes: Modified by Afterware on 2026-11-17.
+Update URI: https://updates.afterware.io/dashboard-notepad
+Requires at least: 6.8.3
+Requires PHP: 8.3.28
 Author URI: http://sillybean.net/
 Text Domain: dashboard-notepad
 */
@@ -28,7 +32,9 @@ Text Domain: dashboard-notepad
 
 function dashboard_notepad_widget() {
 	$options = dashboard_notepad_widget_options();
-	if (!empty($_POST['dashboard_notepad_submit']) ) {			
+	if ( ! empty( $_POST['dashboard_notepad_submit'] ) && current_user_can( 'edit_dashboard_notes' )
+		&& isset( $_POST['dashboard_notepad_nonce'], $_POST['dashboard_notepad'] )
+		&& wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['dashboard_notepad_nonce'] ) ), 'dashboard_notepad_save' ) ) {
 			if ( current_user_can('unfiltered_html') )
 				$options['notes'] = stripslashes($_POST['dashboard_notepad']);
 			else
@@ -39,8 +45,11 @@ function dashboard_notepad_widget() {
 	$form .= '<textarea id="dashboard_notepad" name="dashboard_notepad" rows="'.(int)$options['notepad_size'].'"';
 	if (!current_user_can('edit_dashboard_notes')) $form.= ' readonly="readonly"';
 	$form .= '>'. esc_textarea($options['notes']).'</textarea>';
-	if (current_user_can('edit_dashboard_notes')) $form .= '<p><input type="submit" value="' . __('Save Notes', 'dashboard-notepad') . '" class="button widget-control-save"></p> 
+	if ( current_user_can( 'edit_dashboard_notes' ) ) {
+		$form .= wp_nonce_field( 'dashboard_notepad_save', 'dashboard_notepad_nonce', true, false );
+		$form .= '<p><input type="submit" value="' . __('Save Notes', 'dashboard-notepad') . '" class="button widget-control-save"></p>
 		<input type="hidden" name="dashboard_notepad_submit" value="true" />';
+	}
 	$form .= '</form>';
 	echo $form;
 }
@@ -104,7 +113,9 @@ function dashboard_notepad_widget_options() {
 function dashboard_notepad_widget_control() {
 	$options = dashboard_notepad_widget_options();
 	$myroles = get_editable_roles();
-	if ( 'post' == strtolower($_SERVER['REQUEST_METHOD']) && isset( $_POST['widget_id'] ) && 'dashboard_notepad_widget_id' == $_POST['widget_id'] ) {
+	if ( 'post' == strtolower( $_SERVER['REQUEST_METHOD'] ?? '' ) && current_user_can( 'edit_dashboard' )
+		&& isset( $_POST['widget_id'], $_POST['dashboard-widget-nonce'] ) && 'dashboard_notepad_widget_id' == $_POST['widget_id']
+		&& wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['dashboard-widget-nonce'] ) ), 'edit-dashboard-widget_dashboard_notepad_widget_id' ) ) {
 		if ( isset($_POST['edit_dashboard_notes']) ) {
 			$options['edit_dashboard_notes'] = $_POST['edit_dashboard_notes'];
 			foreach ( $myroles as $name => $role ) {

@@ -1,16 +1,19 @@
 === Dashboard Notepad ===
+Requires PHP: 8.3.28
 Contributors: sillybean
 Tags: widget, dashboard, notes
 Donate Link: http://sillybean.net/code/wordpress/dashboard-notepad/
 Text Domain: DashboardNotepad
 Domain Path: /languages
-Requires at least: 2.8
-Tested up to: 4.1
-Stable tag: 1.42
+Requires at least: 6.8.3
+Tested up to: 7.1.5
+Stable tag: 1.42.0.1
 
 The very simplest of notepads for your Dashboard. 
 
 == Description ==
+
+Afterware updated this readme on 2026-11-17. This is an independent Afterware-maintained fork. It is not endorsed by or affiliated with the original author.
 
 This dashboard widget provides a simple notepad. The widget settings allow you to choose which roles can edit the notes, and which roles can merely read them. Version 1.30 also adds support for custom roles and integrates with the <a href="http://wordpress.org/extend/plugins/members/">Members plugin</a> for role settings.
 
